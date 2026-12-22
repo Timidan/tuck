@@ -2,7 +2,7 @@
 
 Pay a team in USDC and a [Montra basket](https://composites.montramarkets.xyz/) together. One HYPE transaction buys both, reserves each person’s share and covers their claim fees. Each person chooses how to take their share, all at once or in monthly installments.
 
-**[Open Tuck](https://tuck.timidan.xyz)** · **[See the first real payout](https://tuck.timidan.xyz/#receipt/1)** · **[Watch the 38-second demo](https://tuck.timidan.xyz/demo.mp4)**
+**[Open Tuck](https://tuck.timidan.xyz)** · **[See the first real payout](https://tuck.timidan.xyz/#receipt/1)** · **[Watch the 38-second demo](https://youtu.be/K6g-UV0BFtc)**
 
 None of them needs a wallet.
 
