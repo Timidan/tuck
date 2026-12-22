@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Launch the Tuck contract</title>
+<style>
+  body { margin: 0; background: #f7f8fc; color: #12162f; font: 17px/1.5 system-ui, sans-serif }
+  main { width: min(90%, 620px); margin: 64px auto }
+  h1 { font-size: 36px; line-height: 1.15; letter-spacing: -.02em; margin: 0 0 16px }
+  dl { margin: 28px 0; border-top: 1px solid #d9ddea }
+  dl > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 24px; padding: 12px 0; border-bottom: 1px solid #d9ddea }
+  dt { color: #4b5270 } dd { margin: 0; font-weight: 600; overflow-wrap: anywhere }
+  code, pre { font: 14px/1.5 ui-monospace, monospace; overflow-wrap: anywhere; white-space: pre-wrap }
+  pre { background: #fff; border: 1px solid #d9ddea; border-radius: 10px; padding: 14px; margin: 12px 0 }
+  button { font: 600 17px system-ui, sans-serif; color: #fff; background: #2438eb; border: 0; border-radius: 12px; padding: 14px 24px; cursor: pointer }
+  label { font-weight: 600 }
+  input { box-sizing: border-box; display: block; width: 100%; margin-top: 6px; padding: 12px; font: 14px ui-monospace, monospace; border: 1px solid #aab0c8; border-radius: 10px }
+  button:disabled { background: #8b91ad; cursor: default }
+  button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid #12162f; outline-offset: 2px }
+  a { color: #2438eb } .error { color: #a3211b; font-weight: 600 }
+  [hidden] { display: none !important }
+</style>
+<main>
+  <h1>Launch the Tuck contract</h1>
+  <p id="warning">This puts a real contract on Elysium, the live network, and costs real HYPE. Nobody can change or remove the contract afterwards.</p>
+  <dl id="facts" hidden>
+    <div><dt>Your wallet</dt><dd id="address"></dd></div>
+    <div><dt>Balance</dt><dd id="balance"></dd></div>
+    <div><dt>Estimated network fee</dt><dd id="fee"></dd></div>
+    <div><dt>Contract code hash</dt><dd><code id="hash"></code></dd></div>
+  </dl>
+  <div id="status" role="status"></div>
+  <p id="error" class="error" role="alert"></p>
+  <p id="find" hidden><label>Launch transaction hash<input id="given" spellcheck="false" autocomplete="off" placeholder="0x…"></label></p>
+  <button id="action" hidden></button>
+  <section id="done" hidden>
+    <dl>
+      <div><dt>Contract</dt><dd><a id="contract" target="_blank" rel="noreferrer"></a></dd></div>
+      <div><dt>Transaction</dt><dd><a id="tx" target="_blank" rel="noreferrer"></a></dd></div>
+      <div><dt>Network fee paid</dt><dd id="paid"></dd></div>
+    </dl>
+    <p>Build the app for this contract:</p>
+    <pre id="command"></pre>
+    <button id="copy">Copy command</button>
+  </section>
+</main>
+<script type="module">
+  const chain = { chainId: '0x' + (99901).toString(16), chainName: 'Elysium', rpcUrls: ['https://rpc.elysium.kinetiq.xyz'],
+    nativeCurrency: { name: 'HYPE', symbol: 'HYPE', decimals: 18 }, blockExplorerUrls: ['https://elysium.kinetiq.xyz'] }
+  const $ = (id) => document.getElementById(id)
+  const eth = window.ethereum
+  const ask = (method, ...params) => eth.request({ method, params })
+  const read = async (path) => {
+    const body = await (await fetch(path)).json()
+    if (body.error) throw Error(body.error)
+    return body
+  }
+  // Rounds up, so a fee or a missing amount never reads too low.
+  const hype = (wei, up = 0n) => {
+    const n = (BigInt(wei) + up * 99999999999n) / 10n ** 11n
+    return n / 10n ** 7n + '.' + String(n % 10n ** 7n).padStart(7, '0').replace(/0+$/, '').padEnd(1, '0') + ' HYPE'
+  }
+  const say = (text) => $('status').textContent = text
+  const { bytecode, codeHash } = await read('/creation')
+  const key = (address) => 'tuck-launch-' + codeHash + address.toLowerCase()
+  const saved = (address) => JSON.parse(localStorage.getItem(key(address)) || 'null')
+  const save = (address, value) => value ? localStorage.setItem(key(address), JSON.stringify(value)) : localStorage.removeItem(key(address))
+  let run = 0, sending = false
+
+  function button(label, act) {
+    $('action').hidden = !label
+    $('action').textContent = label ?? ''
+    $('action').disabled = false
+    $('action').onclick = async () => {
+      $('action').disabled = true
+      $('error').textContent = ''
+      try { await act() } catch (error) {
+        $('action').disabled = false
+        $('error').textContent = error.code === 4001 ? 'You declined the request in your wallet.' : error.message
+      }
+    }
+  }
+
+  async function follow(address, hash, turn) {
+    button()
+    $('warning').hidden = true
+    say('Waiting for transaction ' + hash)
+    let unknown = 0
+    for (;;) {
+      const tx = await read('/tx/' + hash).catch((error) => ({ state: 'retry', error }))
+      if (turn !== run) return
+      $('error').textContent = tx.error ? tx.error.message + ' Checking again…' : ''
+      if (tx.state === 'failed') {
+        save(address)
+        say('The network rejected this launch, so there is no contract. The fee is spent.')
+        return button('Check again', refresh)
+      }
+      if (tx.state === 'verified') {
+        say('Your contract is live, and its code matches this copy of Tuck.')
+        for (const [id, path, value] of [['contract', 'address', tx.contract], ['tx', 'tx', hash]]) {
+          $(id).textContent = value
+          $(id).href = 'https://elysium.kinetiq.xyz/' + path + '/' + value
+        }
+        $('paid').textContent = hype(tx.paid, 1n)
+        $('command').textContent = 'TUCK_DEPLOYMENT_TX=' + hash + ' npm run build'
+        $('done').hidden = false
+        return
+      }
+      unknown = tx.state === 'unknown' ? unknown + 1 : 0
+      if (unknown === 20) {
+        say('The network has no record of transaction ' + hash + '. If you sped it up or cancelled it in your wallet, check again. If your wallet shows nothing, you can start again.')
+        button('Check again', async () => {
+          save(address, { nonce: saved(address)?.nonce })
+          await refresh()
+        })
+        return
+      }
+      await new Promise((resolve) => setTimeout(resolve, 3000))
+    }
+  }
+
+  async function launch(address) {
+    if (sending) return
+    sending = true
+    try {
+      // Look again right before sending: another tab may have launched since.
+      const now = await read('/wallet/' + address)
+      if (now.launched || saved(address) || now.pending > now.count) return await refresh()
+      if (await ask('eth_chainId') !== chain.chainId) return await refresh()
+      // Remember the attempt before the wallet opens, so a reload can't start a second one.
+      save(address, { nonce: now.count })
+      say('Confirm the launch in your wallet.')
+      let hash
+      try {
+        hash = await ask('eth_sendTransaction', {
+          from: address, data: bytecode, value: '0x0', chainId: chain.chainId, nonce: '0x' + now.count.toString(16),
+        })
+      } catch (error) {
+        if (error.code === 4001) { save(address); say('') }
+        else await refresh()
+        throw error
+      }
+      save(address, { nonce: now.count, hash })
+      await follow(address, hash, run)
+    } finally { sending = false }
+  }
+
+  async function refresh() {
+    const turn = ++run
+    $('done').hidden = $('find').hidden = true
+    $('warning').hidden = false
+    const [address] = await ask('eth_accounts')
+    if (turn !== run) return
+    if (!address) { $('facts').hidden = true; say(''); return button('Connect wallet', async () => { await ask('eth_requestAccounts'); await refresh() }) }
+    if (await ask('eth_chainId') !== chain.chainId) {
+      $('facts').hidden = true
+      say('Your wallet is on another network.')
+      return button('Switch to Elysium', async () => {
+        try { await ask('wallet_switchEthereumChain', { chainId: chain.chainId }) } catch (error) {
+          if (error.code === 4001) throw error
+          await ask('wallet_addEthereumChain', chain)
+        }
+        await refresh()
+      })
+    }
+    button()
+    say('Checking your wallet…')
+    const info = await read('/wallet/' + address)
+    if (turn !== run) return
+    $('address').textContent = address
+    $('balance').textContent = hype(info.balance)
+    $('fee').textContent = '≈ ' + hype(info.fee, 1n)
+    $('hash').textContent = codeHash
+    $('facts').hidden = false
+    const attempt = saved(address)
+    if (attempt?.hash) return follow(address, attempt.hash, turn)
+    if (info.launched) {
+      $('warning').hidden = true
+      $('find').hidden = false
+      say('This wallet already launched this contract at ' + info.launched + '. Copy the transaction hash from your wallet’s activity list to get the build command.')
+      return button('Use this transaction', async () => {
+        const hash = $('given').value.trim()
+        if (!/^0x[0-9a-f]{64}$/i.test(hash)) throw Error('Enter the full transaction hash, starting with 0x.')
+        const tx = await read('/tx/' + hash)
+        if (tx.contract?.toLowerCase() !== info.launched.toLowerCase()) throw Error('That transaction didn’t launch this contract.')
+        save(address, { nonce: info.count, hash })
+        await refresh()
+      })
+    }
+    if (info.pending > info.count) { say('This wallet has a transaction waiting. Let it finish first.'); return button('Check again', refresh) }
+    if (attempt && info.count <= attempt.nonce) {
+      say('You started a launch from this wallet. Open your wallet and finish or reject that request. If nothing is waiting there, you can start again.')
+      return button('Nothing is waiting, start again', async () => { save(address); await refresh() })
+    }
+    if (attempt) save(address)
+    // Wallets reserve more than the estimate, so ask for half as much again.
+    const needed = BigInt(info.fee) * 3n / 2n
+    if (BigInt(info.balance) < needed) {
+      say('This wallet needs ' + hype(needed - BigInt(info.balance), 1n) + ' more, including a margin for a fee change. ')
+      const link = Object.assign(document.createElement('a'), { href: 'https://montramarkets.xyz/bridge', target: '_blank', rel: 'noreferrer', textContent: 'Bridge HYPE to Elysium' })
+      $('status').append(link)
+      return button('Check again', refresh)
+    }
+    say('')
+    button('Launch for about ' + hype(info.fee, 1n), () => launch(address))
+  }
+
+  $('copy').onclick = async () => {
+    await navigator.clipboard.writeText($('command').textContent)
+    $('copy').textContent = 'Copied'
+  }
+  const start = () => refresh().catch((error) => { say(''); $('error').textContent = error.message; button('Try again', refresh) })
+  if (!eth) say('Open this page in the browser where your wallet extension is installed.')
+  else {
+    eth.on?.('accountsChanged', () => { if (!sending) start() })
+    eth.on?.('chainChanged', () => { if (!sending) start() })
+    start()
+  }
+</script>
+</html>

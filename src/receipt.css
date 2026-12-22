@@ -1,0 +1,115 @@
+.public-receipt {
+  width: min(100%, 780px);
+  margin: clamp(32px, 6vh, 64px) auto 80px;
+}
+.public-receipt .test-run {
+  margin-top: 14px;
+  font-weight: 570;
+}
+.public-receipt .primary {
+  margin: 26px 0 0;
+  width: fit-content;
+  padding-inline: 26px;
+}
+.receipt-payment {
+  margin-top: 36px;
+}
+.receipt-payment h2 {
+  font-size: clamp(25px, 3.6vw, 38px);
+}
+.receipt-payment p {
+  margin: 12px 0 4px;
+}
+.public-receipt .amounts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 18px;
+}
+.public-receipt .amounts > span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+.public-receipt .text {
+  min-height: 40px;
+  font-size: 15px;
+}
+/* One line leaves the payment and reaches each person. It turns blue once they claim. */
+.receipt-people {
+  list-style: none;
+  margin: 10px 0 34px;
+  padding: 0;
+}
+.receipt-people li {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 24px;
+  padding: 26px 0 8px 44px;
+}
+.receipt-people li::before,
+.receipt-people li::after {
+  content: '';
+  position: absolute;
+  left: 8px;
+  border-left: 3px solid #cbd4ee;
+}
+.receipt-people li::before {
+  top: 0;
+  height: 38px;
+  width: 24px;
+  border-bottom: 3px solid #cbd4ee;
+  border-bottom-left-radius: 14px;
+}
+.receipt-people li:not(:last-child)::after {
+  top: 0;
+  bottom: 0;
+}
+.receipt-people li.claimed::before,
+.receipt-people li.claimed::after {
+  border-color: var(--blue);
+}
+.receipt-people li > div:first-child {
+  font-weight: 570;
+}
+.receipt-people li > div:first-child .amounts {
+  margin-top: 6px;
+  color: var(--muted);
+  font-size: 15px;
+  font-weight: 480;
+}
+.receipt-claim + .receipt-claim {
+  margin-top: 22px;
+}
+.receipt-claim .amounts {
+  margin: 6px 0;
+}
+.receipt-claim small {
+  display: block;
+  color: var(--muted);
+}
+.waiting {
+  color: var(--muted);
+}
+.receipt-costs {
+  margin: 0 0 20px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.receipt-costs > div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 7px 0;
+}
+.receipt-costs dd {
+  margin: 0;
+  font-weight: 570;
+}
+@media (max-width: 620px) {
+  .receipt-people li {
+    grid-template-columns: 100%;
+    gap: 12px;
+  }
+}

@@ -1,0 +1,208 @@
+[
+  {
+    "slug": "turnover",
+    "name": "Turnover",
+    "idea": "Three curved segments form the T in Tuck.",
+    "rule": "Draw the top bar with concentric arcs of radius 30 and 40. Leave a curved gap between the two parts of the stem.",
+    "viewBox": "0 0 100 100",
+    "main": "M8 8H35.542A40 40 0 0 0 22 38H8ZM32 38A30 30 0 0 1 62 8H92V38H78C58 38 52 61 32 61Z",
+    "part": "M32 72C49 72 57 56 68 51V92H32Z",
+    "guides": [
+      {
+        "el": "circle",
+        "cx": 62,
+        "cy": 38,
+        "r": 30
+      },
+      {
+        "el": "line",
+        "x1": 32,
+        "y1": 38,
+        "x2": 32,
+        "y2": 92
+      },
+      {
+        "el": "line",
+        "x1": 68,
+        "y1": 38,
+        "x2": 68,
+        "y2": 92
+      },
+      {
+        "el": "line",
+        "x1": 8,
+        "y1": 38,
+        "x2": 92,
+        "y2": 38
+      },
+      {
+        "el": "line",
+        "x1": 62,
+        "y1": 8,
+        "x2": 62,
+        "y2": 38
+      }
+    ],
+    "clearspace": 14,
+    "minSize": 16,
+    "wordmark": {
+      "weight": 700,
+      "tracking": -0.045,
+      "capHeight": 0.765,
+      "gap": 0.17
+    },
+    "motion": "The left segment rotates into place as the base moves up to complete the T."
+  },
+  {
+    "slug": "steps",
+    "name": "Steps",
+    "idea": "Three rising lines sit above a single angular base.",
+    "rule": "Offset each peak 18 units right and four down. Keep the 21-unit base parallel to the lower edges.",
+    "viewBox": "0 0 100 100",
+    "main": "M8 45L32 71L92 31V52L32 92L8 66Z",
+    "part": "M8 32L44 8V24L62 12V28L80 16V26L32 58Z",
+    "guides": [
+      {
+        "el": "line",
+        "x1": 8,
+        "y1": 32,
+        "x2": 44,
+        "y2": 8
+      },
+      {
+        "el": "line",
+        "x1": 8,
+        "y1": 45,
+        "x2": 32,
+        "y2": 71
+      },
+      {
+        "el": "line",
+        "x1": 8,
+        "y1": 74,
+        "x2": 92,
+        "y2": 18
+      },
+      {
+        "el": "line",
+        "x1": 32,
+        "y1": 58,
+        "x2": 32,
+        "y2": 92
+      },
+      {
+        "el": "line",
+        "x1": 44,
+        "y1": 8,
+        "x2": 80,
+        "y2": 16
+      }
+    ],
+    "clearspace": 12,
+    "minSize": 16,
+    "wordmark": {
+      "weight": 685,
+      "tracking": -0.041,
+      "capHeight": 0.72,
+      "gap": 0.2
+    },
+    "motion": "The upper shape narrows as it lines up with the base."
+  },
+  {
+    "slug": "orbit",
+    "name": "Orbit",
+    "idea": "A single curve follows the shape of the outer loop.",
+    "rule": "Use concentric arcs of radius 15 and six on the right. Extend each curve towards the lower left.",
+    "viewBox": "0 0 100 100",
+    "main": "M8 28C28 28 32 8 56 8C78 8 92 23 92 45V72C74 72 68 92 44 92C28 92 15 85 8 73C27 73 40 53 59 53A15 15 0 0 0 59 23C37 23 27 43 8 43Z",
+    "part": "M8 52C27 52 37 32 59 32A6 6 0 0 1 59 44C40 44 27 64 8 64Z",
+    "guides": [
+      {
+        "el": "circle",
+        "cx": 59,
+        "cy": 38,
+        "r": 15
+      },
+      {
+        "el": "circle",
+        "cx": 59,
+        "cy": 38,
+        "r": 6
+      },
+      {
+        "el": "line",
+        "x1": 8,
+        "y1": 28,
+        "x2": 8,
+        "y2": 73
+      },
+      {
+        "el": "line",
+        "x1": 8,
+        "y1": 58,
+        "x2": 59,
+        "y2": 38
+      }
+    ],
+    "clearspace": 12,
+    "minSize": 16,
+    "wordmark": {
+      "weight": 680,
+      "tracking": -0.04,
+      "capHeight": 0.735,
+      "gap": 0.21
+    },
+    "motion": "The inner curve moves right and the outer shape settles around it."
+  },
+  {
+    "slug": "interlock",
+    "name": "Interlock",
+    "idea": "Two identical forms fit together around an even gap.",
+    "rule": "Use a radius of 7.5 for the small curves. Rotate a copy 180 degrees and leave an eight-unit gap between the two shapes.",
+    "viewBox": "0 0 100 100",
+    "main": "M8 56V39.5A31.5 31.5 0 0 1 39.5 8H92V28.5H84.5A15.5 15.5 0 0 0 69 44V56A7.5 7.5 0 0 1 54 56V44A15.5 15.5 0 0 0 23 44V56A7.5 7.5 0 0 1 8 56Z",
+    "part": "M92 44V60.5A31.5 31.5 0 0 1 60.5 92H8V71.5H15.5A15.5 15.5 0 0 0 31 56V44A7.5 7.5 0 0 1 46 44V56A15.5 15.5 0 0 0 77 56V44A7.5 7.5 0 0 1 92 44Z",
+    "guides": [
+      {
+        "el": "circle",
+        "cx": 38.5,
+        "cy": 44,
+        "r": 15.5
+      },
+      {
+        "el": "circle",
+        "cx": 61.5,
+        "cy": 56,
+        "r": 15.5
+      },
+      {
+        "el": "circle",
+        "cx": 38.5,
+        "cy": 44,
+        "r": 7.5
+      },
+      {
+        "el": "circle",
+        "cx": 61.5,
+        "cy": 56,
+        "r": 7.5
+      },
+      {
+        "el": "line",
+        "x1": 8,
+        "y1": 50,
+        "x2": 92,
+        "y2": 50
+      }
+    ],
+    "clearspace": 14,
+    "minSize": 16,
+    "wordmark": {
+      "weight": 690,
+      "tracking": -0.044,
+      "capHeight": 0.78,
+      "gap": 0.23
+    },
+    "motion": "The two halves move towards the centre from opposite sides."
+  }
+]

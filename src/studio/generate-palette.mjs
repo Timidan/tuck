@@ -1,0 +1,73 @@
+// Generates a product's colour scales. Copy this file into the project (beside the brand page), set the three
+// things under "The product's colours", then: node generate-palette.mjs
+// It writes palette.module.css (a .ramps class holding --<hue>-<step> variables) and palette.ts (the same as a map),
+// and prints the contrast of every pairing of words and ground, so a failing one is fixed here and not in a page.
+// Each hue is stepped evenly in OKLCH and each step keeps as much colour as sRGB can show, so steps look equally far
+// apart. The brand colour lands on exactly its own hex at the step whose lightness is nearest.
+import { writeFileSync } from "node:fs";
+
+// ── The product's colours ────────────────────────────────────────────────────────────────────────────────────────
+const BRAND = { name: "blue", hex: "#263aec" };            // the one colour that is given (a sponsor's, a client's)
+const HUES = {                                              // the others, each a hue angle and its strongest chroma
+  green: { h: 158, c: 0.165 },                              // Completed payouts
+  amber: { h: 72, c: 0.16 }, // Unclaimed shares
+  coral: { h: 38, c: 0.2 }, // Brand accent
+  red: { h: 27, c: 0.2 }, // error
+};
+const NEUTRAL_CHROMA = 0.03;                                // neutrals lean toward the brand hue; 0 for pure grey
+// ─────────────────────────────────────────────────────────────────────────────────────────────────────────────────
+
+const toLinear = (c) => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4);
+const toSrgb = (c) => (c <= 0.0031308 ? 12.92 * c : 1.055 * c ** (1 / 2.4) - 0.055);
+const rgbOf = (hex) => [1, 3, 5].map((i) => toLinear(parseInt(hex.slice(i, i + 2), 16) / 255));
+function lchOf(hex) {
+  const [r, g, b] = rgbOf(hex);
+  const l = Math.cbrt(0.4122214708 * r + 0.5363325363 * g + 0.0514459929 * b), m = Math.cbrt(0.2119034982 * r + 0.6806995451 * g + 0.1073969566 * b), s = Math.cbrt(0.0883024619 * r + 0.2817188376 * g + 0.6299787005 * b);
+  const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s, A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s, B = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+  return [L, Math.hypot(A, B), ((Math.atan2(B, A) * 180) / Math.PI + 360) % 360];
+}
+function linearOf(L, C, h) {
+  const a = C * Math.cos((h * Math.PI) / 180), b = C * Math.sin((h * Math.PI) / 180);
+  const l = (L + 0.3963377774 * a + 0.2158037573 * b) ** 3, m = (L - 0.1055613458 * a - 0.0638541728 * b) ** 3, s = (L - 0.0894841775 * a - 1.291485548 * b) ** 3;
+  return [4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s, -1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s, -0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s];
+}
+function hex(L, C, h) { // the most chroma at this lightness and hue that sRGB can show, up to C
+  let c = C, rgb = linearOf(L, c, h);
+  while (!rgb.every((v) => v >= -0.0005 && v <= 1.0005) && c > 0) { c -= 0.002; rgb = linearOf(L, c, h); }
+  return "#" + rgb.map((v) => Math.round(Math.min(1, Math.max(0, toSrgb(Math.min(1, Math.max(0, v))))) * 255).toString(16).padStart(2, "0")).join("");
+}
+const lum = (h) => { const [r, g, b] = rgbOf(h); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+export const contrast = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+const STEPS = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950];
+const LIGHT = [0.975, 0.945, 0.89, 0.81, 0.71, 0.6, 0.5, 0.4, 0.32, 0.25, 0.19];
+const SHARE = [0.07, 0.15, 0.3, 0.52, 0.78, 1, 1, 0.86, 0.69, 0.51, 0.37]; // how much of the strongest chroma each step carries: tints little, shades some
+const ramp = (h, peak, light = LIGHT) => Object.fromEntries(STEPS.map((s, i) => [s, hex(light[i], peak * SHARE[i], h)]));
+
+const [bL, bC, bH] = lchOf(BRAND.hex);
+const at = LIGHT.reduce((best, l, i) => (Math.abs(l - bL) < Math.abs(LIGHT[best] - bL) ? i : best), 0);
+const brandLight = LIGHT.map((l, i) => (i === at ? bL : l));
+const ramps = { [BRAND.name]: { ...ramp(bH, bC / SHARE[at], brandLight), [STEPS[at]]: BRAND.hex.toLowerCase() } };
+for (const [name, { h, c }] of Object.entries(HUES)) {
+  if (name === BRAND.name || name === "neutral") throw new Error(`HUES may not contain "${name}": it would overwrite the ${name === "neutral" ? "neutral" : "brand"} scale. Rename it.`);
+  ramps[name] = ramp(h, c);
+}
+ramps.neutral = Object.fromEntries(STEPS.map((s, i) => [s, hex([0.985, 0.962, 0.925, 0.868, 0.72, 0.585, 0.47, 0.375, 0.285, 0.215, 0.165][i], NEUTRAL_CHROMA * (0.15 + 0.85 * Math.min(1, i / 6)), bH)]));
+
+// Tuck's fixed colours, at the step nearest their lightness.
+ramps.coral[500] = "#ec5224";
+ramps.neutral[50] = "#f7f8fb";
+ramps.neutral[900] = "#171b32";
+const vars = Object.entries(ramps).flatMap(([name, r]) => Object.entries(r).map(([s, v]) => `  --${name}-${s}: ${v};`));
+writeFileSync(new URL("./palette.module.css", import.meta.url), "/* Generated by generate-palette.mjs: do not edit by hand. */\n.ramps {\n" + vars.join("\n") + "\n  --white: #ffffff;\n}\n");
+writeFileSync(new URL("./palette.ts", import.meta.url), "// Generated by generate-palette.mjs: do not edit by hand.\nexport const RAMPS = " + JSON.stringify(ramps, null, 2) + " as const;\nexport type Hue = keyof typeof RAMPS;\n");
+
+// Words on their grounds. Body text needs 4.5 to 1; anything below is marked.
+const n = ramps.neutral, W = "#ffffff";
+const pairs = [["ink 950 on white", n[950], W], ["ink 950 on neutral 100", n[950], n[100]], ["second ink 700 on neutral 100", n[700], n[100]], ["third ink 600 on white", n[600], W], ["third ink 600 on neutral 100", n[600], n[100]],
+  [`white on ${BRAND.name} ${STEPS[at]}`, W, BRAND.hex], ["white on ink", W, n[900]], ["ink on neutral", n[900], n[50]], ["ink on coral",n[900],ramps.coral[500]], [`${BRAND.name} ${STEPS[at]} on white`, BRAND.hex, W],
+  ...Object.keys(HUES).flatMap((k) => [[`${k} 700 on white`, ramps[k][700], W], [`${k} 400 on dark 950`, ramps[k][400], n[950]]]), ["ink 50 on dark 950", n[50], n[950]], ["third ink 400 on dark 900", n[400], n[900]]];
+if (ramps[BRAND.name][STEPS[at]] !== BRAND.hex.toLowerCase()) throw new Error("the brand colour is not in its own scale");
+console.log(`${BRAND.name}: ${BRAND.hex} sits at step ${STEPS[at]} (lightness ${bL.toFixed(3)}, chroma ${bC.toFixed(3)}, hue ${bH.toFixed(1)})`);
+for (const [what, fg, bg] of pairs) { const c = contrast(fg, bg); console.log(what.padEnd(30), fg, "/", bg, c.toFixed(2) + " to 1", c < 4.5 ? " <- below 4.5" : ""); }
+console.log(Object.entries(ramps).map(([k, r]) => k.padEnd(8) + Object.values(r).join(" ")).join("\n"));

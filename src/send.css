@@ -1,0 +1,183 @@
+.controls .basket-mode,
+.controls .payout-timing {
+  margin-top: 20px;
+}
+.controls .basket-mode + .fieldset,
+.controls .release-plan {
+  margin-top: 14px;
+}
+.recipe-inputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin: 10px 0;
+}
+.recipe-inputs label {
+  font-size: 14px;
+  color: var(--muted);
+}
+.recipe-inputs .manual {
+  color: var(--ink);
+  margin-top: 6px;
+  font-size: 19px;
+  min-height: 52px;
+}
+.recipe-inputs .manual:focus-visible {
+  outline: 3px solid #799cff;
+  outline-offset: 3px;
+}
+.recipe-inputs ~ small,
+.compose .extras b {
+  overflow-wrap: anywhere;
+}
+.recipe-inputs ~ small + small {
+  margin-top: 4px;
+}
+.release-plan summary,
+.reward-preview summary {
+  color: var(--blue);
+  padding: 14px 0;
+  font-weight: 570;
+  font-size: 15px;
+}
+.release-plan .token span {
+  white-space: nowrap;
+}
+.irrevocable {
+  display: block;
+  margin-block: 6px;
+  font-size: 15px;
+}
+.release-plan .token b,
+.reward-preview .asset-total small {
+  flex-shrink: 0;
+  margin-left: auto;
+}
+.reward-preview details {
+  border-block: 1px solid var(--line);
+  margin-bottom: 16px;
+}
+.reward-preview .composition {
+  padding: 6px 0 16px 18px;
+}
+/* The title sits on the home page's ribbon. Both cards start on one line below it. */
+.workspace.compose {
+  position: relative;
+  isolation: isolate;
+  align-items: start;
+  gap: 40px 28px;
+  padding-inline: 0;
+  padding-top: 52px;
+  grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+}
+.workspace.compose::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  left: 50%;
+  width: 100vw;
+  height: 400px;
+  transform: translateX(-50%);
+  background: url(/flow-wide.webp) center 78% / cover;
+  mask-image: linear-gradient(#000 55%, transparent);
+}
+.workspace.compose > header {
+  grid-column: 1 / -1;
+}
+.workspace.compose > header p {
+  margin-top: 12px;
+  max-width: 440px;
+  font-size: 17px;
+  line-height: 1.5;
+}
+.workspace.compose > .controls {
+  max-width: none;
+  align-self: start;
+}
+.workspace.compose > .controls > :first-child {
+  margin-top: 0;
+}
+.workspace.compose > .controls .field,
+.workspace.compose > .controls .manual {
+  box-shadow: none;
+}
+.workspace.compose .entry {
+  min-height: 62px;
+}
+/* Each person's colour is the same in the list and in the split. */
+.workspace.compose .entry input {
+  border-left: 4px solid #263aec;
+}
+.workspace.compose .entry:nth-of-type(3n) input {
+  border-left-color: #7398fd;
+}
+.workspace.compose .entry:nth-of-type(3n + 1) input {
+  border-left-color: #90d3c2;
+}
+.split-track.shares-track span {
+  display: grid;
+  place-items: center;
+  height: 52px;
+  font-size: 18px;
+  font-weight: 600;
+  color: #fff;
+}
+.split-track.shares-track {
+  border-radius: 12px;
+}
+.split-track.shares-track span:nth-child(3n + 2),
+.split-track.shares-track span:nth-child(3n) {
+  color: var(--ink);
+}
+.workspace.compose .entry:not(.full-amount) input {
+  flex: 0 1 78px;
+}
+@media (min-width: 1180px) {
+  .workspace.compose .entry:not(.full-amount) input {
+    flex-basis: 150px;
+  }
+}
+@media (min-width: 811px) {
+  .workspace.compose > .composition {
+    position: sticky;
+    top: 28px;
+    align-self: start;
+  }
+}
+@media (max-width: 810px) {
+  .workspace.compose {
+    gap: 22px;
+    padding-top: 30px;
+  }
+  .workspace.compose::before {
+    height: 330px;
+    background-position: 38% 0;
+    background-size: auto 520px;
+  }
+}
+@media (max-width: 570px) {
+  .workspace.compose .entry:not(.full-amount) input {
+    flex-basis: 84px;
+  }
+}
+@media (max-width: 350px) {
+  .workspace.compose .entry:not(.full-amount) input {
+    flex-basis: 54px;
+  }
+}
+@media (max-width: 450px) {
+  .recipe-inputs .manual {
+    padding: 10px;
+    font-size: 16px;
+  }
+  .reward-preview .composition {
+    padding-left: 8px;
+  }
+}
+@media (min-width: 811px) and (max-width: 899px) {
+  .workspace.compose .entry .change {
+    gap: 7px;
+    font-size: 15px;
+  }
+}
